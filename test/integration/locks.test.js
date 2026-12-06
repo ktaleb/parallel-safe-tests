@@ -95,7 +95,7 @@ test('losing the lock connection stops the command and exits 75', async (t) => {
   t.after(r.cleanup);
   const a = await startHolding(r.main, 60_000);
   const c = await admin();
-  const killed = await c.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = $1`, [`pst ${a.pstPid}@${(await import('node:os')).hostname()} db`.slice(0, 63)]);
+  const killed = await c.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = $1`, [`pst ${a.pstPid} db@${(await import('node:os')).hostname()}`.slice(0, 63)]);
   await c.end();
   assert.equal(killed.rowCount, 1, 'found the lock connection');
   const ra = await a.done;

@@ -43,8 +43,13 @@ export function assertSafeTarget(url, cfg, env = process.env) {
   }
 }
 
-export function appName(suffix = '') {
-  return `pst ${process.pid}@${os.hostname()}${suffix}`.slice(0, 63);
+/**
+ * `pst <pid> <kind>@<host>`, at most 63 bytes (Postgres cuts longer ones).
+ * The kind comes before the host, so a long hostname (macOS runners have
+ * them) is what gets cut, never the kind that tells two connections apart.
+ */
+export function appName(suffix = '', { pid = process.pid, host = os.hostname() } = {}) {
+  return `pst ${pid}${suffix}@${host}`.slice(0, 63);
 }
 
 /** A connected client that never throws an unhandled 'error' event. */
