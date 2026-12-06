@@ -1,0 +1,30 @@
+# Phase 0 lab. Everything runs inside these containers; nothing is installed on the host.
+name: pst-phase0
+services:
+  pg:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: labpw
+      POSTGRES_DB: lab
+    command: ["postgres", "-c", "max_connections=300"]
+  redis:
+    image: redis:7.4.5-bookworm
+  bouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    environment:
+      DB_HOST: pg
+      DB_USER: lab
+      DB_PASSWORD: labpw
+      POOL_MODE: transaction
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: "500"
+      DEFAULT_POOL_SIZE: "20"
+    depends_on: [pg]
+  lab:
+    image: node:22-bookworm
+    command: ["sleep", "infinity"]
+    working_dir: /work
+    volumes:
+      - ./:/phase0:ro
+    depends_on: [pg, redis, bouncer]
