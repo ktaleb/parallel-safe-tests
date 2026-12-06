@@ -218,7 +218,9 @@ sessions on the template and how to stop them.
 
 - Lock order is always worktree → template → Redis, so waits cannot deadlock.
 - Each held lock lives on its own connection.
-  - `application_name` is `pst <pid>@<host>`.
+  - `application_name` is `pst <pid> <kind>@<host>`, cut to 63 bytes. The
+    kind comes before the host so a long hostname is what gets cut (found on
+    macOS CI, where `<pid>@<host> <kind>` lost the kind).
   - TCP keepalive is on, and a `SELECT 1` runs every 5 s.
 - Waiting means polling `pg_try_advisory_lock` every 500 ms.
   - The first wait message and one every 30 s say what is waited on, who holds
@@ -399,5 +401,10 @@ Verified on Postgres 14, 15, 16 and 17 (`research/verify/assumptions.mjs`):
 Verified on Windows (unit tests): `fs.realpathSync.native` resolves a
 directory junction to its target, and an upper-cased path gives the same name.
 
-Not verified: macOS, Linux on a real machine (only the Docker lab), and the CI
-matrix, which needs a GitHub repository to run.
+CI (GitHub Actions, 2026-12-06): unit tests on Linux, macOS and Windows with
+Node 20 and 22; the 18 integration tests and the 50-round collision proof on
+Linux with Postgres 14-17 and Node 20 and 22 (50/50 failed without pst, 0/50
+with, every job); integration on macOS (Postgres 17, Redis; no PgBouncer, 1
+skipped) and Windows (the image's Postgres; no Redis or PgBouncer, 2 skipped).
+
+Not verified: Supavisor and RDS Proxy; the two example projects.
