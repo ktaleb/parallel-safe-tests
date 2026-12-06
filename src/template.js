@@ -83,7 +83,7 @@ export async function ensureTemplate(ctx) {
     }
     const build = buildName(key);
     const started = Date.now();
-    log(`building template ${name} with \`${cfg.postgres.migrate}\` (schema changed or first run)…`);
+    log(`building template ${name} with \`${cfg.postgres.migrate}\` (first run, or the migrations changed)…`);
     await ddl(c, 'createDatabase', { name: build, from: cfg.postgres.templateBase });
     await ddl(c, 'commentDatabase', { name: build, text: commentFor('build', key, '') });
     let ok = false;

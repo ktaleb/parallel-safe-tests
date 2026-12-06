@@ -75,7 +75,7 @@ export async function doctor({ top, cfg, identity }, env = process.env) {
   try {
     assertSafeTarget(baseUrl, cfg, env);
     if (cfg.redis) assertSafeTarget(cfg.redis.url, cfg, env);
-    add('host', 'ok', `hosts allowed (${[...hostsOf(baseUrl), ...(cfg.redis ? hostsOf(cfg.redis.url) : [])].join(', ')})`);
+    add('host', 'ok', `hosts allowed (${[...new Set([...hostsOf(baseUrl), ...(cfg.redis ? hostsOf(cfg.redis.url) : [])])].join(', ')})`);
   } catch (e) {
     add('host', 'fail', e.message, e.hint);
   }

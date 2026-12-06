@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Without pst, three worktrees share one test database and break each other. With pst, each gets its own, cloned from a template.</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2da44e"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="400" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="959" height="399" rx="16" fill="none" stroke="#d0d7de"/>
+
+  <!-- LEFT: without -->
+  <text x="40" y="48" font-size="15" font-weight="700" fill="#cf222e" letter-spacing="1">WITHOUT PST</text>
+  <text x="40" y="70" font-size="14" fill="#57606a">one shared test database</text>
+
+  <g font-size="14" fill="#24292f">
+    <rect x="40" y="100" width="150" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="115" y="127" text-anchor="middle">main</text>
+    <rect x="40" y="172" width="150" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="115" y="199" text-anchor="middle">agent-1 worktree</text>
+    <rect x="40" y="244" width="150" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="115" y="271" text-anchor="middle">agent-2 worktree</text>
+  </g>
+  <g stroke="#cf222e" stroke-width="2" fill="none" marker-end="url(#arrR)">
+    <path d="M190 122 C 250 122, 260 186, 318 190"/>
+    <path d="M190 194 L 318 194"/>
+    <path d="M190 266 C 250 266, 260 202, 318 198"/>
+  </g>
+  <g>
+    <ellipse cx="380" cy="168" rx="58" ry="12" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/>
+    <path d="M322 168 V 222 A 58 12 0 0 0 438 222 V 168" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/>
+    <text x="380" y="204" text-anchor="middle" font-size="14" font-weight="600" fill="#24292f">app_test</text>
+  </g>
+  <g font-size="13" fill="#cf222e" text-anchor="middle">
+    <text x="380" y="258">TRUNCATE · FLUSHDB</text>
+    <text x="380" y="278">from three runs at once</text>
+  </g>
+  <rect x="300" y="312" width="160" height="40" rx="20" fill="#ffebe9"/>
+  <text x="380" y="337" text-anchor="middle" font-size="14" font-weight="700" fill="#cf222e">50 of 50 rounds fail</text>
+
+  <line x1="490" y1="40" x2="490" y2="360" stroke="#d0d7de" stroke-dasharray="4 6"/>
+
+  <!-- RIGHT: with -->
+  <text x="530" y="48" font-size="15" font-weight="700" fill="#1a7f37" letter-spacing="1">WITH PST EXEC</text>
+  <text x="530" y="70" font-size="14" fill="#57606a">a database per worktree, a Redis block per run</text>
+
+  <g>
+    <ellipse cx="590" cy="196" rx="50" ry="10" fill="#f6f8fa" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M540 196 V 236 A 50 10 0 0 0 640 236 V 196" fill="#f6f8fa" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="590" y="223" text-anchor="middle" font-size="13" font-weight="600" fill="#24292f">template</text>
+    <text x="590" y="268" text-anchor="middle" font-size="12" fill="#57606a">built once by</text>
+    <text x="590" y="284" text-anchor="middle" font-size="12" fill="#57606a">your migrations</text>
+  </g>
+  <g stroke="#8b949e" stroke-width="1.5" fill="none" marker-end="url(#arrG)">
+    <path d="M640 208 C 680 208, 690 122, 724 122"/>
+    <path d="M640 216 L 724 216"/>
+    <path d="M640 224 C 680 224, 690 300, 724 300"/>
+  </g>
+  <text x="660" y="200" font-size="12" fill="#57606a" text-anchor="middle">clone</text>
+
+  <g font-size="13" fill="#24292f">
+    <g>
+      <ellipse cx="770" cy="108" rx="44" ry="9" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <path d="M726 108 V 136 A 44 9 0 0 0 814 136 V 108" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <text x="840" y="128">main</text>
+    </g>
+    <g>
+      <ellipse cx="770" cy="202" rx="44" ry="9" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <path d="M726 202 V 230 A 44 9 0 0 0 814 230 V 202" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <text x="840" y="222">agent-1</text>
+    </g>
+    <g>
+      <ellipse cx="770" cy="286" rx="44" ry="9" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <path d="M726 286 V 314 A 44 9 0 0 0 814 314 V 286" fill="#dafbe1" stroke="#2da44e" stroke-width="2"/>
+      <text x="840" y="306">agent-2</text>
+    </g>
+  </g>
+  <rect x="690" y="336" width="200" height="40" rx="20" fill="#dafbe1"/>
+  <text x="790" y="361" text-anchor="middle" font-size="14" font-weight="700" fill="#1a7f37">0 of 50 rounds fail</text>
+</svg>

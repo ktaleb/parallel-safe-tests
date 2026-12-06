@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 170" width="960" height="170" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>What pst exec does, in order: find the checkout, lock it, build the template, clone the database, lease Redis, run your tests.</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="170" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="959" height="169" rx="16" fill="none" stroke="#d0d7de"/>
+  <g font-size="14" text-anchor="middle">
+    <g transform="translate(20,40)">
+      <rect width="130" height="64" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="65" y="28" font-weight="700" fill="#24292f">1 · Identify</text>
+      <text x="65" y="48" font-size="12" fill="#57606a">which checkout</text>
+    </g>
+    <g transform="translate(176,40)">
+      <rect width="130" height="64" rx="10" fill="#fff8c5" stroke="#d4a72c"/>
+      <text x="65" y="28" font-weight="700" fill="#24292f">2 · Lock</text>
+      <text x="65" y="48" font-size="12" fill="#57606a">same worktree waits</text>
+    </g>
+    <g transform="translate(332,40)">
+      <rect width="130" height="64" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="65" y="28" font-weight="700" fill="#24292f">3 · Template</text>
+      <text x="65" y="48" font-size="12" fill="#57606a">when migrations change</text>
+    </g>
+    <g transform="translate(488,40)">
+      <rect width="130" height="64" rx="10" fill="#dafbe1" stroke="#2da44e"/>
+      <text x="65" y="28" font-weight="700" fill="#24292f">4 · Clone</text>
+      <text x="65" y="48" font-size="12" fill="#57606a">this worktree's DB</text>
+    </g>
+    <g transform="translate(644,40)">
+      <rect width="130" height="64" rx="10" fill="#ddf4ff" stroke="#54aeff"/>
+      <text x="65" y="28" font-weight="700" fill="#24292f">5 · Redis</text>
+      <text x="65" y="48" font-size="12" fill="#57606a">lease + flush a block</text>
+    </g>
+    <g transform="translate(800,40)">
+      <rect width="140" height="64" rx="10" fill="#24292f"/>
+      <text x="70" y="28" font-weight="700" fill="#ffffff">6 · Your tests</text>
+      <text x="70" y="48" font-size="12" fill="#d0d7de">DATABASE_URL set</text>
+    </g>
+  </g>
+  <g stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)">
+    <line x1="152" y1="72" x2="172" y2="72"/>
+    <line x1="308" y1="72" x2="328" y2="72"/>
+    <line x1="464" y1="72" x2="484" y2="72"/>
+    <line x1="620" y1="72" x2="640" y2="72"/>
+    <line x1="776" y1="72" x2="796" y2="72"/>
+  </g>
+  <text x="480" y="140" text-anchor="middle" font-size="13" fill="#57606a">Everything is held until your command exits. Next run: steps 3 and 4 are skipped unless your migrations changed.</text>
+</svg>

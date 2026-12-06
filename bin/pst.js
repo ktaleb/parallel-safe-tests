@@ -10,14 +10,18 @@ import { gitToplevel } from '../src/identity.js';
 import { assertSafeTarget } from '../src/pg.js';
 import { PstError, redact } from '../src/redact.js';
 
-const USAGE = `usage:
-  pst exec -- <command...>     run <command> with this checkout's databases
-  pst status [--all]           what this checkout has, and who holds it
-  pst doctor                   check the setup; exits 1 on a failed check
-  pst prune [--apply] [--older-than <days>]
-                               drop databases of worktrees that are gone (dry run without --apply)
-  pst init [--yes]             write pst.config.json for this project (shows it first)
-  pst --version`;
+const USAGE = `pst: run your tests with a database of this worktree's own
+
+  pst exec -- <command>      run <command> with this worktree's databases
+                             e.g.  pst exec -- npm test
+  pst status [--all]         this worktree's database, and who is using it
+  pst doctor                 check the setup and say what to fix
+  pst prune [--apply]        drop databases of deleted worktrees (lists first)
+            [--older-than <days>]
+  pst init [--yes]           write pst.config.json for this project (shows it first)
+  pst --version
+
+Guide: https://github.com/ktaleb/parallel-safe-tests/blob/main/docs/guide.md`;
 
 async function main(args) {
   const [cmd, ...rest] = args;

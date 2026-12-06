@@ -1,8 +1,16 @@
 {
   "name": "parallel-safe-tests",
   "version": "0.1.0",
-  "description": "Run test suites from several git worktrees at once against one Postgres and one Redis, without them wiping each other's data.",
+  "description": "Run your tests from every git worktree at once against one Postgres and one Redis, without the runs wiping each other's data.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ktaleb/parallel-safe-tests.git"
+  },
+  "homepage": "https://github.com/ktaleb/parallel-safe-tests#readme",
+  "bugs": {
+    "url": "https://github.com/ktaleb/parallel-safe-tests/issues"
+  },
   "type": "module",
   "bin": {
     "pst": "bin/pst.js"
@@ -20,7 +28,8 @@
     "LICENSE",
     "CHANGELOG.md",
     "DESIGN.md",
-    "docs"
+    "docs/*.md",
+    "docs/assets"
   ],
   "engines": {
     "node": ">=20"
@@ -43,6 +52,14 @@
     "parallel",
     "agents",
     "vitest",
-    "jest"
+    "jest",
+    "worktree",
+    "test-database",
+    "database-per-test",
+    "prisma",
+    "drizzle",
+    "knex",
+    "coding-agents",
+    "claude-code"
   ]
 }
