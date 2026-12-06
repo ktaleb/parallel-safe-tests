@@ -1,0 +1,48 @@
+{
+  "name": "parallel-safe-tests",
+  "version": "0.1.0",
+  "description": "Run test suites from several git worktrees at once against one Postgres and one Redis, without them wiping each other's data.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "pst": "bin/pst.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./vitest": "./presets/vitest.js",
+    "./jest": "./presets/jest.cjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "presets",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "DESIGN.md",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/run-tests.js test/unit",
+    "test:integration": "node scripts/run-tests.js test/integration",
+    "lab:up": "docker compose -f test/lab/compose.yml up -d",
+    "lab:down": "docker compose -f test/lab/compose.yml down -v"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "redis": "^5.8.2"
+  },
+  "keywords": [
+    "testing",
+    "git-worktree",
+    "postgres",
+    "redis",
+    "parallel",
+    "agents",
+    "vitest",
+    "jest"
+  ]
+}

@@ -1,0 +1,13 @@
+# Test lab for pst. Ports are published on 127.0.0.1 only, on ports no other project here uses.
+name: pst-lab
+services:
+  pg14: { image: "postgres:14", environment: { POSTGRES_USER: pst, POSTGRES_PASSWORD: pstpw, POSTGRES_DB: postgres }, ports: ["127.0.0.1:55414:5432"], command: ["postgres","-c","max_connections=300"] }
+  pg15: { image: "postgres:15", environment: { POSTGRES_USER: pst, POSTGRES_PASSWORD: pstpw, POSTGRES_DB: postgres }, ports: ["127.0.0.1:55415:5432"], command: ["postgres","-c","max_connections=300"] }
+  pg16: { image: "postgres:16", environment: { POSTGRES_USER: pst, POSTGRES_PASSWORD: pstpw, POSTGRES_DB: postgres }, ports: ["127.0.0.1:55416:5432"], command: ["postgres","-c","max_connections=300"] }
+  pg17: { image: "postgres:17", environment: { POSTGRES_USER: pst, POSTGRES_PASSWORD: pstpw, POSTGRES_DB: postgres }, ports: ["127.0.0.1:55417:5432"], command: ["postgres","-c","max_connections=300"] }
+  redis: { image: "redis:7.4.5-bookworm", ports: ["127.0.0.1:56379:6379"] }
+  bouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    environment: { DB_HOST: pg17, DB_USER: pst, DB_PASSWORD: pstpw, POOL_MODE: transaction, AUTH_TYPE: scram-sha-256, MAX_CLIENT_CONN: "500" }
+    ports: ["127.0.0.1:56432:5432"]
+    depends_on: [pg17]
