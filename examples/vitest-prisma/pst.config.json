@@ -1,0 +1,14 @@
+{
+  "postgres": {
+    "url": "${DIRECT_URL}",
+    "preset": "prisma",
+    "perWorker": 4
+  },
+  "redis": { "url": "redis://localhost:6379", "blockSize": 4 },
+  "envFiles": [".env"],
+  "env": {
+    "DATABASE_URL": "{pg.url}",
+    "DIRECT_URL": "{pg.url}",
+    "REDIS_URL": "{redis.url}"
+  }
+}

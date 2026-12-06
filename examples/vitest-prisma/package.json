@@ -1,0 +1,14 @@
+{
+  "name": "pst-example-vitest-prisma",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pst exec -- vitest run"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6",
+    "parallel-safe-tests": "^0.1.0",
+    "prisma": "^6",
+    "vitest": "^3"
+  }
+}

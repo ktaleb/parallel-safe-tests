@@ -128,7 +128,9 @@ export async function exec(argv, { cwd = process.cwd(), env = process.env } = {}
     const stopForward = forwardSignals(child);
     if (child.pid) {
       await setHolderChild(c, lockName, me.pid, child.pid).catch(() => {});
-      watchdog = startWatchdog(process.pid, child.pid);
+      // PST_TEST_NO_WATCHDOG exists only so the tests can prove the second
+      // layer (a later run waits for an orphaned command) on its own.
+      if (env.PST_TEST_NO_WATCHDOG !== '1') watchdog = startWatchdog(process.pid, child.pid);
     }
 
     // If a lock's connection drops, this run is no longer protected: stop the command.

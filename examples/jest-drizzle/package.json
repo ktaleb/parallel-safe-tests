@@ -1,0 +1,16 @@
+{
+  "name": "pst-example-jest-drizzle",
+  "private": true,
+  "scripts": {
+    "test": "pst exec -- jest"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.44",
+    "pg": "^8"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31",
+    "jest": "^30",
+    "parallel-safe-tests": "^0.1.0"
+  }
+}

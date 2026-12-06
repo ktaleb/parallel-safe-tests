@@ -114,6 +114,10 @@ JSON, so that reading it needs no dependency.
 - Presets fill in `migrate` and `migrations` for Prisma, Drizzle and Knex.
 - Every value can be overridden by an env variable: `PST_NAME`,
   `PST_POSTGRES_URL`, `PST_REDIS_URL`, `PST_WAIT_TIMEOUT`, `PST=off`.
+- *(Added in implementation.)* `postgres.url` and `redis.url` may contain
+  `${VAR}`, read from the environment first, then from the files listed in
+  `envFiles` (e.g. `[".env"]`). Those files are read for expansion only and
+  never exported. So the config file holds no password.
 
 ### 3.3 Identity
 
@@ -139,7 +143,9 @@ Consequences, to document:
 ### 3.4 Templates
 
 **Template key** = sha256 of:
-- the sorted relative paths and contents of the migration files,
+- the sorted relative paths and contents of the migration files (CRLF
+  folded to LF, so a checkout with `core.autocrlf` shares the template;
+  found in testing on Windows),
 - the migrate command string,
 - the server's major version,
 - pst's major version.
@@ -208,7 +214,7 @@ sessions on the template and how to stop them.
 | Registry | `registry` | Only while upgrading the schema |
 | Template | `tpl:<key>` | Only while building |
 | Worktree | `db:<name>` | The whole run |
-| Redis block | `redis:<server>:<block>` | The whole run |
+| Redis DB | `redis-db:<index>`, one per DB of the block | The whole run |
 
 - Lock order is always worktree → template → Redis, so waits cannot deadlock.
 - Each held lock lives on its own connection.
@@ -234,7 +240,11 @@ sessions on the template and how to stop them.
   - Refuse a server with only db 0, unless Redis is configured off.
 - Blocks are `blockSize` consecutive DB indexes, leaving out `reserve`
   (db 0 by default, so a developer's own data is never flushed).
-- A block is leased with the advisory lock `redis:<host:port>:<block>`.
+- A block is leased by taking the advisory lock `redis-db:<index>` for every
+  DB index in it. *(Changed in implementation: locking indexes, not block
+  numbers, means two configs with different block sizes never lease
+  overlapping DBs. The cost: two projects on DIFFERENT Postgres servers that
+  share ONE Redis server do not see each other's leases. Documented.)*
   - That is a lock in Postgres guarding Redis. A crash frees it, and no TTL can
     expire under a paused laptop and hand the block to a second run.
   - After the lease, each DB of the block is `SELECT`ed and `FLUSHDB`ed.
@@ -255,19 +265,22 @@ A database is dropped only when ALL of these hold:
   - its worktree path is gone, or missing from `git worktree list` of the repo
     it was made from;
   - `--older-than` was given and it has not been used for that many days;
-  - it is a template no registry row references.
+  - it is a template no registry row references, and it has not been used in
+    the last 10 minutes (a run may be about to clone it; added in
+    implementation).
 
 `--apply` is needed to act. The dry run prints the same list with the reason
 for each.
 
 ### 3.9 Safety
 
-- **One function issues DDL** (`ddl.ts`): CREATE / DROP / ALTER / RENAME /
+- **One function issues DDL** (`src/ddl.js`): CREATE / DROP / ALTER / RENAME /
   COMMENT, on databases and on the registry's own tables.
   - It checks `^pst_[a-z0-9_]+$`, at most 63 bytes, quotes the identifier, and
     refuses anything else.
-  - A unit test scans every source file and fails the build if any other file
-    contains `CREATE`, `DROP`, `TRUNCATE` or `ALTER` SQL.
+  - A unit test reads the SQL passed to every `.query(` call in the shipped
+    files and fails the build if any file but `src/ddl.js` sends DDL, or sends
+    SQL that is not a literal (built from a variable).
 - The base database is never a DDL target. Nothing is ever truncated.
 - Refuse a host outside `allowHosts` (defaults: loopback and Unix sockets).
 - Refuse when `NODE_ENV=production`.
@@ -283,13 +296,17 @@ for each.
   reached the child through the process group is not sent twice.
 - On Windows, pst ignores Ctrl+C itself and waits for the child, which
   receives it from the console.
+- *(Found in testing.)* On Windows, Node puts every child in a job object
+  that ends the children when the parent dies, so a killed pst cannot leave
+  its command running there. The two defences below matter on macOS and Linux.
 - pst exits with the child's code. A child killed by a signal gives exit
   128 + signal number.
 - **`kill -9` of pst** frees the lock while the child keeps running. Two defences:
   - The holder row records the child's pid. A later run on the same host that
     finds that pid alive waits for it, as if the lock were held.
   - A small detached watchdog process watches pst's pid and kills the child's
-    process tree when pst disappears.
+    process tree when pst disappears. It runs from the temp folder, never from
+    the checkout.
 - **`kill -9` of the child**: pst sees the exit, releases everything, and
   exits 137.
 
@@ -342,44 +359,45 @@ for each.
 - Each item says what to do about it. The troubleshooting page is generated
   from the same list.
 
-## 6. Open questions
+## 6. Open questions (answered 2026-12-06)
 
-1. **Pooler detection is a heuristic.** Plan:
-   - compare `inet_server_port()` with the URL's port (PgBouncer forwards, so
-     they differ);
-   - treat a known pooler port (6432) as pooled;
-   - run `SHOW pool_mode`, which only a pooler answers.
+All nine were answered "my picks". What was built:
 
-   Each check alone has gaps; together they catch the common cases. Unverified
-   until tested against PgBouncer, Supavisor and RDS Proxy. OK to ship with
-   that, plus a doc line?
-2. **Per-worker count.** `perWorker` is fixed in config, and the preset refuses
-   a worker past it. Or should the presets read the runner's `maxWorkers`?
-   Fixed is simpler and predictable.
-3. **Redis client.** `redis` (node-redis) or `ioredis`? I'd take `redis`: it
-   is the Redis project's own client.
-4. **Watchdog for `kill -9` of pst.** It is a second process. Fine, or is the
-   child-pid check alone enough for v1?
-5. **Base for templates:** `template1` (picks up extensions you installed
-   there) or `template0` (clean)? I'd take `template1`, configurable.
-6. **Redis leases need Postgres** (the lock lives there). Redis-only users
-   cannot use pst. OK for v1?
-7. **"Local host".** Docker Compose service names (`db`, `postgres`) are not
-   loopback, so they would need `allowHosts`. `init` can add the host it
-   finds. OK?
-8. **Exit code** when the lock connection is lost: 75 (EX_TEMPFAIL) proposed.
-9. **Clone strategy.** Postgres 15+ defaults to `WAL_LOG`. `FILE_COPY` is
-   faster for big templates but forces a checkpoint. Default to the server's
-   default, configurable?
+1. **Pooler detection** is by behaviour, not by port or `SHOW pool_mode`.
+   Verified in the lab: `SHOW pool_mode` is NOT answered through PgBouncer
+   on a client connection (`42704 unrecognized configuration parameter`), and
+   `inet_server_port()` is useless behind Docker's port mapping. What works:
+   open connection A and read `pg_backend_pid()`; open up to three more
+   connections each inside `BEGIN`; if any of them reports A's pid, or A
+   reports a different pid on its next statement, server connections are
+   being shared, so the URL is pooled. PgBouncer in transaction mode: pooled
+   5 of 5 runs. Direct: direct 5 of 5. A SESSION-mode pooler passes, which is
+   right: advisory locks work there. A pooler port (6432, 6543) that behaves
+   as direct gets a `doctor` warning, not a refusal. Supavisor and RDS Proxy
+   are not tested.
+2. `perWorker` is fixed in config; the presets refuse a worker past it.
+3. Redis client: `redis` (node-redis).
+4. Both defences: the child-pid check and the watchdog.
+5. `template1`, configurable (`postgres.templateBase`).
+6. Redis leases need Postgres. Accepted for v1.
+7. Docker hostnames go in `allowHosts`; `init` adds the hosts it finds in
+   your env files, and says so.
+8. Exit 75 when a lock connection is lost.
+9. Clone strategy: the server's default, `postgres.cloneStrategy` to choose.
 
-## 7. Assumptions not yet verified
+## 7. Assumptions, as tested
 
-- `fs.realpathSync.native` resolves directory junctions on Windows to the
-  target path. To be tested in CI on Windows.
-- `ALTER DATABASE … ALLOW_CONNECTIONS false` on the template does not block
-  `CREATE DATABASE … TEMPLATE` on Postgres 14 to 17. Known for `template0`;
-  to be tested for each version.
-- `COMMENT ON DATABASE` needs only ownership of that database (pst creates
-  them, so it owns them).
-- PgBouncer's `SHOW pool_mode` is answered on a normal client connection.
-  Unverified; this is open question 1.
+Verified on Postgres 14, 15, 16 and 17 (`research/verify/assumptions.mjs`):
+
+- A template with `ALLOW_CONNECTIONS false IS_TEMPLATE true` refuses
+  connections (`55000`) and can still be cloned.
+- Session advisory locks are per database: the same key on two databases was
+  granted to both. So every pst lock lives on a connection to `pst_registry`.
+- `COMMENT ON DATABASE` works for the database's owner and is readable with
+  `shobj_description(oid, 'pg_database')` from any database.
+
+Verified on Windows (unit tests): `fs.realpathSync.native` resolves a
+directory junction to its target, and an upper-cased path gives the same name.
+
+Not verified: macOS, Linux on a real machine (only the Docker lab), and the CI
+matrix, which needs a GitHub repository to run.

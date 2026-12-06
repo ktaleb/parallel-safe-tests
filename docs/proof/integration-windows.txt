@@ -1,0 +1,95 @@
+=== Postgres port 55417
+✔ a second run of one worktree waits, says who holds it, then runs (6186.3642ms)
+✔ wait timeout 0 fails at once; a short timeout gives up and names the holder (7351.5534ms)
+warning: could not remove C:\Users\ktale\AppData\Local\Temp\pst-it-bdtK1F (EPERM); left for the OS
+✔ kill -9 of pst: the watchdog stops its command, the lock is free, the next run works (7075.7692ms)
+✔ kill -9 of pst with no watchdog: the next run waits for the orphaned command, not just the lock (6333.2836ms)
+✔ kill -9 of the command: pst exits non-zero and releases everything (2220.096ms)
+✔ losing the lock connection stops the command and exits 75 (1108.6618ms)
+✔ Redis: when every block is leased, a run waits (or fails at once with timeout 0) (5504.8916ms)
+✔ three worktrees and three runs of one worktree, all started at once on a fresh server (5781.3207ms)
+✔ pst exits with the command's exit code (1098.1289ms)
+✔ a migration change rebuilds the template and re-clones the worktree database (3243.1529ms)
+✔ a failed template build leaves no database behind and fails the run (2193.498ms)
+✔ a database with a worktree's name that pst did not make is refused, not used or dropped (539.5749ms)
+✔ CI passes through; a nested pst passes through; PST=off passes through (2097.5392ms)
+✔ prune drops only a gone worktree's databases; look-alikes, edited and held ones are left (6213.705ms)
+✔ prune skips a database whose worktree lock is held by a running run (8663.7079ms)
+✔ templates nothing uses are pruned once they are not recent (2732.6377ms)
+✔ a transaction-pooled URL is refused before anything is created (887.4807ms)
+✔ a non-local host and NODE_ENV=production are refused before connecting (674.8542ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+=== Postgres port 55414
+✔ a second run of one worktree waits, says who holds it, then runs (6636.1761ms)
+✔ wait timeout 0 fails at once; a short timeout gives up and names the holder (7452.9382ms)
+warning: could not remove C:\Users\ktale\AppData\Local\Temp\pst-it-vB0Xgd (EPERM); left for the OS
+✔ kill -9 of pst: the watchdog stops its command, the lock is free, the next run works (7251.513ms)
+✔ kill -9 of pst with no watchdog: the next run waits for the orphaned command, not just the lock (6566.458ms)
+✔ kill -9 of the command: pst exits non-zero and releases everything (2229.8394ms)
+✔ losing the lock connection stops the command and exits 75 (1317.6533ms)
+✔ Redis: when every block is leased, a run waits (or fails at once with timeout 0) (6102.5008ms)
+✔ three worktrees and three runs of one worktree, all started at once on a fresh server (4625.5968ms)
+✔ pst exits with the command's exit code (1276.27ms)
+✔ a migration change rebuilds the template and re-clones the worktree database (3165.9683ms)
+✔ a failed template build leaves no database behind and fails the run (2552.5171ms)
+✔ a database with a worktree's name that pst did not make is refused, not used or dropped (630.7048ms)
+✔ CI passes through; a nested pst passes through; PST=off passes through (2224.1956ms)
+✔ prune drops only a gone worktree's databases; look-alikes, edited and held ones are left (6499.2047ms)
+✔ prune skips a database whose worktree lock is held by a running run (9263.9446ms)
+✔ templates nothing uses are pruned once they are not recent (2956.4232ms)
+✔ a transaction-pooled URL is refused before anything is created (889.7246ms)
+✔ a non-local host and NODE_ENV=production are refused before connecting (676.9831ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+=== Postgres port 55415
+✔ a second run of one worktree waits, says who holds it, then runs (6788.4187ms)
+✔ wait timeout 0 fails at once; a short timeout gives up and names the holder (7531.5245ms)
+warning: could not remove C:\Users\ktale\AppData\Local\Temp\pst-it-zELjEQ (EPERM); left for the OS
+✔ kill -9 of pst: the watchdog stops its command, the lock is free, the next run works (7376.5803ms)
+✔ kill -9 of pst with no watchdog: the next run waits for the orphaned command, not just the lock (6694.5071ms)
+✔ kill -9 of the command: pst exits non-zero and releases everything (3024.1864ms)
+✔ losing the lock connection stops the command and exits 75 (1636.4498ms)
+✔ Redis: when every block is leased, a run waits (or fails at once with timeout 0) (7056.1796ms)
+✔ three worktrees and three runs of one worktree, all started at once on a fresh server (7143.6027ms)
+✔ pst exits with the command's exit code (1801.128ms)
+✔ a migration change rebuilds the template and re-clones the worktree database (5486.6964ms)
+✔ a failed template build leaves no database behind and fails the run (3325.249ms)
+✔ a database with a worktree's name that pst did not make is refused, not used or dropped (794.9993ms)
+✔ CI passes through; a nested pst passes through; PST=off passes through (3210.6435ms)
+✔ prune drops only a gone worktree's databases; look-alikes, edited and held ones are left (10012.9633ms)
+✔ prune skips a database whose worktree lock is held by a running run (10610.2566ms)
+✔ templates nothing uses are pruned once they are not recent (5361.3756ms)
+✔ a transaction-pooled URL is refused before anything is created (1686.5661ms)
+✔ a non-local host and NODE_ENV=production are refused before connecting (1083.9986ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+=== Postgres port 55416
+✔ a second run of one worktree waits, says who holds it, then runs (8818.3657ms)
+✔ wait timeout 0 fails at once; a short timeout gives up and names the holder (8404.4481ms)
+warning: could not remove C:\Users\ktale\AppData\Local\Temp\pst-it-SFu4NH (EPERM); left for the OS
+✔ kill -9 of pst: the watchdog stops its command, the lock is free, the next run works (8276.7159ms)
+✔ kill -9 of pst with no watchdog: the next run waits for the orphaned command, not just the lock (7123.0879ms)
+✔ kill -9 of the command: pst exits non-zero and releases everything (3450.4159ms)
+✔ losing the lock connection stops the command and exits 75 (2031.1737ms)
+✔ Redis: when every block is leased, a run waits (or fails at once with timeout 0) (7287.3426ms)
+✔ three worktrees and three runs of one worktree, all started at once on a fresh server (11905.6702ms)
+✔ pst exits with the command's exit code (2583.8834ms)
+✖ a migration change rebuilds the template and re-clones the worktree database (31749.8538ms)
+✔ a failed template build leaves no database behind and fails the run (6747.0967ms)
+✔ a database with a worktree's name that pst did not make is refused, not used or dropped (1069.0022ms)
+✖ CI passes through; a nested pst passes through; PST=off passes through (34500.5421ms)
+✔ prune drops only a gone worktree's databases; look-alikes, edited and held ones are left (16097.5959ms)
+✔ prune skips a database whose worktree lock is held by a running run (10953.346ms)
+✔ templates nothing uses are pruned once they are not recent (5401.2426ms)
+✔ a transaction-pooled URL is refused before anything is created (1519.8942ms)
+✔ a non-local host and NODE_ENV=production are refused before connecting (998.2912ms)
+ℹ tests 18
+ℹ pass 16
+ℹ fail 2
+✖ failing tests:
+✖ a migration change rebuilds the template and re-clones the worktree database (31749.8538ms)
+✖ CI passes through; a nested pst passes through; PST=off passes through (34500.5421ms)

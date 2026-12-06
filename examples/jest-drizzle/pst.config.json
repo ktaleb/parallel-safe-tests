@@ -1,0 +1,9 @@
+{
+  "postgres": {
+    "url": "${DATABASE_URL}",
+    "preset": "drizzle"
+  },
+  "redis": false,
+  "envFiles": [".env"],
+  "env": { "DATABASE_URL": "{pg.url}" }
+}

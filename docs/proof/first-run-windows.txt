@@ -1,0 +1,39 @@
+Detected: runner none, migrations none, env files .env
+
+Would write pst.config.json:
+
+{
+  "postgres": {
+    "url": "${DATABASE_URL}",
+    "migrate": "npm run migrate",
+    "migrations": [
+      "migrations/**"
+    ]
+  },
+  "redis": {
+    "url": "${REDIS_URL}"
+  },
+  "env": {
+    "DATABASE_URL": "{pg.url}",
+    "REDIS_URL": "{redis.url}"
+  },
+  "envFiles": [
+    ".env"
+  ]
+}
+
+note: no Prisma, Drizzle or Knex found: set postgres.migrate and postgres.migrations by hand
+
+Then change your test script (pst does not edit package.json):
+  - "test": "node suite.cjs"
+  + "test": "pst exec -- node suite.cjs"
+Wrote pst.config.json.
+
+$ pst exec -- node suite.cjs
+pst: building template pst_tpl_3063ac4f992379c6 with `npm run migrate` (schema changed or first run)…
+pst: template pst_tpl_3063ac4f992379c6 built in 1.1 s
+pst: cloned pst_app_2bffb2965c from pst_tpl_3063ac4f992379c6
+ok 57500-67aibc
+exit 0
+
+init: 0.4 s; first run (template + clone + suite): 4.7 s

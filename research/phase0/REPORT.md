@@ -68,7 +68,7 @@ the plan's requirement 4).
 ## npm name
 
 - `parallel-safe-tests`: free (`npm view` → `404 Not Found`).
-- Fallback: `worktree-safe-tests`: free (`404`). Scoped `@ktaleb/parallel-safe-tests` is always available.
+- Fallback: `worktree-safe-tests`: free (`404`). A scoped name under the publishing account is always available.
 - `pst` the package exists ("Create mapping functions more easily", 1.0.1) but declares no `bin`, so it does not collide with a `pst` binary.
 - Not verifiable before publishing: npm's similar-name rule can refuse a name at publish time.
 

@@ -1,0 +1,12 @@
+collision proof, 2026-12-06T06:52:26.559Z, node v24.19.0, win32
+3 worktrees x 50 rounds, suite holds its data 500 ms; server postgresql://pst:***@127.0.0.1:55417/postgres
+
+WITHOUT pst (one shared database and Redis DB): 50 of 50 rounds failed, 0 passed
+  round 1: FAIL 100172-e57gut: items: [{"run":"54028-4y4991","n":100},{"run":"100172-e57gut","n":100},{"run":"53520-bljsj3","n":100}]; redis: 150 keys, 100 foreign | FAIL 53520-bljsj3: items: [{"run":"54028-4y4991","n":100},{"run":"100172-e57gut","n":100},{"run":"53520-bljsj3","n":100}]; redis: 150 keys, 100 foreign | FAIL 54028-4y4991: items: [{"run":"54028-4y4991","n":100},{"run":"100172-e57gut","n":100},{"run":"53520-bljsj3","n":100}]; redis: 150 keys, 100 foreign
+  round 2: FAIL 102836-dthjwq: items: [{"run":"49144-37axba","n":100},{"run":"102836-dthjwq","n":100},{"run":"86160-vsxh51","n":100}]; redis: 150 keys, 100 foreign | FAIL 49144-37axba: items: [{"run":"49144-37axba","n":100},{"run":"102836-dthjwq","n":100},{"run":"86160-vsxh51","n":100}]; redis: 150 keys, 100 foreign | FAIL 86160-vsxh51: items: [{"run":"49144-37axba","n":100},{"run":"102836-dthjwq","n":100},{"run":"86160-vsxh51","n":100}]; redis: 150 keys, 100 foreign
+  round 3: FAIL 117040-1enj9q: items: [{"run":"117040-1enj9q","n":100},{"run":"100212-40r6ec","n":100},{"run":"137292-9jxkid","n":100}]; redis: 150 keys, 100 foreign | FAIL 100212-40r6ec: items: [{"run":"117040-1enj9q","n":100},{"run":"100212-40r6ec","n":100},{"run":"137292-9jxkid","n":100}]; redis: 150 keys, 100 foreign | FAIL 137292-9jxkid: items: [{"run":"117040-1enj9q","n":100},{"run":"100212-40r6ec","n":100},{"run":"137292-9jxkid","n":100}]; redis: 150 keys, 100 foreign
+
+WITH pst exec: 0 of 50 rounds failed, 50 passed
+
+result: without 50/50 failed; with 0/50 failed
+exit 0

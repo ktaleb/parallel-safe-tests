@@ -18,13 +18,16 @@ export const PG_PORT = Number(process.env.PST_TEST_PG_PORT ?? 55417);
 export const PG_URL = process.env.PST_TEST_PG_URL ?? `postgresql://pst:pstpw@127.0.0.1:${PG_PORT}/postgres`;
 export const REDIS_URL = process.env.PST_TEST_REDIS_URL ?? 'redis://127.0.0.1:56379';
 export const BOUNCER_URL = process.env.PST_TEST_BOUNCER_URL ?? 'postgresql://pst:pstpw@127.0.0.1:56432/postgres';
+/** CI machines without Redis or PgBouncer set these to `skip`. */
+export const HAS_REDIS = REDIS_URL !== 'skip';
+export const HAS_BOUNCER = BOUNCER_URL !== 'skip';
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 export function baseConfig(over = {}) {
   return {
     postgres: { url: PG_URL, migrate: 'node migrate.cjs', migrations: ['migrations/**'], ...(over.postgres ?? {}) },
-    redis: over.redis === undefined ? { url: REDIS_URL } : over.redis,
+    redis: over.redis === undefined ? (HAS_REDIS ? { url: REDIS_URL } : false) : over.redis,
     waitTimeoutSeconds: over.waitTimeoutSeconds ?? 120,
     ...(over.env ? { env: over.env } : {}),
   };
@@ -45,7 +48,19 @@ export function makeRepo({ worktrees = 0, config = baseConfig(), name = 'app' } 
     git(main, 'worktree', 'add', '-q', '-b', `b${i}`, p);
     trees.push(p);
   }
-  return { base, main, trees, cleanup: () => fs.rmSync(base, { recursive: true, force: true }) };
+  // On Windows a folder that was the working directory of a process killed a
+  // moment ago can stay undeletable (EPERM) for a while after every process
+  // is gone (seen for >15 s, with no process of ours left). Removal is
+  // retried for 5 s, then left to the OS temp cleaner with a warning: a
+  // leftover temp folder is not a finding about pst.
+  return { base, main, trees, cleanup: async () => {
+    for (let i = 0; ; i++) {
+      try { fs.rmSync(base, { recursive: true, force: true }); return; } catch (e) {
+        if (i >= 10) { process.stderr.write(`warning: could not remove ${base} (${e.code}); left for the OS\n`); return; }
+        await sleep(500);
+      }
+    }
+  } };
 }
 
 export function testEnv(extra = {}) {
@@ -76,6 +91,7 @@ export async function admin(url = PG_URL) {
   const port = Number(new URL(url).port);
   if (!(port >= 55414 && port <= 55417) && !process.env.PST_TEST_PG_URL) throw new Error(`refusing to administer ${url}: not a lab server`);
   const c = new pg.Client({ connectionString: url });
+  c.on('error', () => {});
   await c.connect();
   return c;
 }
@@ -103,3 +119,31 @@ export async function listDbs(url = PG_URL) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const suite = ['node', 'suite.cjs'];
+
+/** Poll `fn` until it returns a truthy value, or throw after `ms`. */
+export async function waitFor(fn, ms = 20_000, what = 'condition') {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await sleep(200);
+  }
+}
+
+/** The registry's holder row for a lock, or null. */
+export async function holder(lockName, url = PG_URL) {
+  let c;
+  try { c = await admin(url.replace(/\/postgres$/, '/pst_registry')); } catch { return null; }
+  try {
+    return (await c.query('SELECT * FROM pst_holders WHERE lock_name = $1', [lockName])).rows[0] ?? null;
+  } catch { return null; } finally { await c.end(); }
+}
+
+export const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+
+/** The worktree name pst gives a checkout (via `pst status`). */
+export async function nameOf(cwd) {
+  const r = await pst(cwd, ['status']);
+  return r.stdout.match(/^name\s+(\S+)/m)[1];
+}

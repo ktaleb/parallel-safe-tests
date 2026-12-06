@@ -55,7 +55,8 @@ export function waitForExit(child) {
 /** Start the watchdog: it kills the child's tree if `parentPid` disappears. */
 export function startWatchdog(parentPid, childPid) {
   const script = fileURLToPath(new URL('./watchdog.js', import.meta.url));
-  const wd = spawn(process.execPath, [script, String(parentPid), String(childPid)], { detached: true, stdio: 'ignore', windowsHide: true });
+  // cwd outside the checkout: a watchdog must never hold a worktree's folder open.
+  const wd = spawn(process.execPath, [script, String(parentPid), String(childPid)], { cwd: os.tmpdir(), detached: true, stdio: 'ignore', windowsHide: true });
   wd.unref();
   return wd;
 }

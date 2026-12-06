@@ -1,0 +1,108 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  integration-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [14, 15, 16, 17]
+        node: [20, 22]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: pst
+          POSTGRES_PASSWORD: pstpw
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U pst" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7.4
+        ports: ['6379:6379']
+      pgbouncer:
+        image: edoburu/pgbouncer:v1.24.1-p1
+        env:
+          DB_HOST: postgres
+          DB_USER: pst
+          DB_PASSWORD: pstpw
+          POOL_MODE: transaction
+          AUTH_TYPE: scram-sha-256
+        ports: ['6432:5432']
+    env:
+      PST_TEST_PG_URL: postgresql://pst:pstpw@127.0.0.1:5432/postgres
+      PST_TEST_REDIS_URL: redis://127.0.0.1:6379
+      PST_TEST_BOUNCER_URL: postgresql://pst:pstpw@127.0.0.1:6432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm run test:integration
+      - run: node scripts/collision-proof.mjs 50
+
+  integration-macos-windows:
+    # Postgres from the runner's own package manager, Redis where available.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        node: [22]
+    runs-on: ${{ matrix.os }}
+    env:
+      PST_TEST_BOUNCER_URL: skip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Postgres 17 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install postgresql@17 redis
+          brew services start postgresql@17
+          brew services start redis
+          for i in $(seq 1 30); do /opt/homebrew/opt/postgresql@17/bin/pg_isready && break; sleep 1; done
+          /opt/homebrew/opt/postgresql@17/bin/psql -d postgres -c "CREATE ROLE pst LOGIN SUPERUSER PASSWORD 'pstpw'"
+          echo "PST_TEST_PG_URL=postgresql://pst:pstpw@127.0.0.1:5432/postgres" >> "$GITHUB_ENV"
+          echo "PST_TEST_REDIS_URL=redis://127.0.0.1:6379" >> "$GITHUB_ENV"
+      - name: Postgres (Windows image; version is the image's)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # The Windows image ships Postgres; it is installed but stopped.
+          $svc = Get-Service -Name "postgresql*" | Select-Object -First 1
+          Set-Service -Name $svc.Name -StartupType Manual
+          Start-Service -Name $svc.Name
+          & "$env:PGBIN\psql.exe" -U postgres -d postgres -c "CREATE ROLE pst LOGIN SUPERUSER PASSWORD 'pstpw'"
+          "PST_TEST_PG_URL=postgresql://pst:pstpw@127.0.0.1:5432/postgres" | Out-File -Append $env:GITHUB_ENV
+          # No Redis on the Windows image: the Redis tests are skipped there.
+          "PST_TEST_REDIS_URL=skip" | Out-File -Append $env:GITHUB_ENV
+        env:
+          PGPASSWORD: root
+      - run: npm ci --ignore-scripts
+      - run: npm run test:integration
